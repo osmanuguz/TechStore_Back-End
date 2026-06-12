@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gelişmiş E-Ticaret - Bootstrap 5</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-light">
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#"><i class="fa-solid fa-store text-warning"></i> TechStore</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link active" href="#">Anasayfa</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#">Kampanyalar</a></li>
+                </ul>
+                <div class="d-flex gap-2 align-items-center">
+                    <button class="btn btn-outline-light btn-sm" data-bs-toggle="modal" data-bs-target="#loginModal">Giriş Yap</button>
+                    <button class="btn btn-warning btn-sm" data-bs-toggle="modal" data-bs-target="#registerModal">Kayıt Ol</button>
+                    <button class="btn btn-primary position-relative ms-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#cartOffcanvas">
+                        <i class="fa-solid fa-cart-shopping"></i> Sepet
+                        <span id="cartCountBadge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none">
+                            0
+                        </span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container my-5">
+        <div class="row g-4">
+            
+            <div class="col-lg-3">
+                <div class="card shadow-sm border-0 sticky-top" style="top: 80px;">
+                    <div class="card-body">
+                        
+                        <h5 class="fw-bold mb-4"><i class="fa-solid fa-filter"></i> Filtreler</h5>
+                        
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Ürün Ara</label>
+                            <input type="text" id="searchInput" class="form-control" placeholder="Örn: Telefon...">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Kategori</label>
+                            <select id="categorySelect" class="form-select">
+                                <option value="all">Tüm Kategoriler</option>
+                                <option value="telefon">Akıllı Telefon</option>
+                                <option value="bilgisayar">Bilgisayar</option>
+                                <option value="aksesuar">Aksesuar</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Maksimum Fiyat: <span id="priceLabel">50000 ₺</span></label>
+                            <input type="range" class="form-range" id="priceRange" min="100" max="50000" step="100" value="50000">
+                        </div>
+
+                        <button id="resetFilters" class="btn btn-outline-danger w-100 btn-sm">Filtreleri Temizle</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-9">
+                <div class="alert alert-warning d-none" id="noProductAlert">
+                    Aradığınız kriterlere uygun ürün bulunamadı.
+                </div>
+                <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4" id="productGrid">
+                    </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="cartOffcanvas" aria-labelledby="cartOffcanvasLabel">
+        <div class="offcanvas-header bg-dark text-white">
+            <h5 class="offcanvas-title" id="cartOffcanvasLabel"><i class="fa-solid fa-cart-shopping"></i> Alışveriş Sepetim</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body d-flex flex-column">
+            <div id="cartItemsContainer" class="flex-grow-1 overflow-auto">
+                <p class="text-muted text-center mt-4">Sepetiniz şu an boş.</p>
+            </div>
+            
+            <div class="border-top pt-3 mt-3">
+                <div class="d-flex justify-content-between fw-bold fs-5 mb-3">
+                    <span>Toplam:</span>
+                    <span id="cartTotalText">0 ₺</span>
+                </div>
+                <button class="btn btn-success w-100 mb-2" id="btnGoToCheckout" data-bs-toggle="modal" data-bs-target="#checkoutModal" disabled>
+                    Ödemeye Geç <i class="fa-solid fa-arrow-right"></i>
+                </button>
+                <button class="btn btn-outline-danger w-100 btn-sm" id="emptyCartBtn">Sepeti Boşalt</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="checkoutModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title fw-bold">Güvenli Ödeme Noktası</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="row g-4">
+                        <div class="col-md-6 border-end">
+                            <h6 class="fw-bold mb-3">Teslimat Adresi</h6>
+                            <form id="checkoutForm">
+                                <div class="mb-2">
+                                    <input type="text" class="form-control" placeholder="Ad Soyad" required>
+                                </div>
+                                <div class="mb-2">
+                                    <input type="text" class="form-control" placeholder="Telefon (5XX)" required>
+                                </div>
+                                <div class="mb-2">
+                                    <textarea class="form-control" rows="3" placeholder="Açık Adres" required></textarea>
+                                </div>
+                            </form>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="fw-bold mb-3">Kart Bilgileri</h6>
+                            <div class="mb-2">
+                                <input type="text" class="form-control" placeholder="Kart Üzerindeki İsim" required>
+                            </div>
+                            <div class="mb-2">
+                                <input type="text" class="form-control" placeholder="Kart Numarası (XXXX XXXX XXXX XXXX)" required>
+                            </div>
+                            <div class="row g-2 mb-3">
+                                <div class="col-6">
+                                    <input type="text" class="form-control" placeholder="SKT (AA/YY)" required>
+                                </div>
+                                <div class="col-6">
+                                    <input type="text" class="form-control" placeholder="CVV" required>
+                                </div>
+                            </div>
+                            <div class="alert alert-info py-2 small">
+                                Ödenecek Tutar: <strong id="checkoutTotalAmount">0 ₺</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                    <button type="button" class="btn btn-success px-4" id="btnCompletePayment">Siparişi Tamamla</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="loginModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Giriş Yap</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form>
+                        <div class="mb-3">
+                            <label class="form-label">E-Posta</label>
+                            <input type="email" class="form-control" placeholder="ornek@mail.com">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Şifre</label>
+                            <input type="password" class="form-control" placeholder="******">
+                        </div>
+                        <div class="form-check mb-3">
+                            <input type="checkbox" class="form-check-input" id="rememberMe">
+                            <label class="form-check-label small" for="rememberMe">Beni Hatırla</label>
+                        </div>
+                        <button type="button" class="btn btn-primary w-100" onclick="alert('Giriş başarılı!')">Giriş Yap</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="registerModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Yeni Hesap Oluştur</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6"><input type="text" class="form-control" placeholder="Ad"></div>
+                            <div class="col-6"><input type="text" class="form-control" placeholder="Soyad"></div>
+                        </div>
+                        <div class="mb-3">
+                            <input type="email" class="form-control" placeholder="E-Posta Adresi">
+                        </div>
+                        <div class="mb-3">
+                            <input type="password" class="form-control" placeholder="Şifre Belirleyin">
+                        </div>
+                        <div class="form-check mb-3">
+                            <input type="checkbox" class="form-check-input" id="termsCheck">
+                            <label class="form-check-label small" for="termsCheck">Üyelik sözleşmesini okudum, onaylıyorum.</label>
+                        </div>
+                        <button type="button" class="btn btn-warning w-100 fw-bold" onclick="alert('Kayıt işleminiz tamamlandı!')">Kayıt Ol</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
